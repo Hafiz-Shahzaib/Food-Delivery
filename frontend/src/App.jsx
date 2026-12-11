@@ -1,4 +1,4 @@
-import React from 'react'
+import React, {useEffect} from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import SignUp from './pages/SignUp'
 import SignIn from './pages/SignIn'
@@ -20,6 +20,10 @@ import MyOrders from './pages/MyOrders'
 import useGetMyOrders from './hooks/useGetMyOrders'
 import useUpdateLocation from './hooks/useUpdateLocation'
 import TrackOrderPage from './pages/TrackOrderPage'
+import Shop from './pages/Shop'
+import { io } from 'socket.io-client'
+import { useDispatch } from 'react-redux';
+import { setSocket } from './redux/userSlice'
 export const serverUrl = "http://localhost:8000"
 function App() {
   useGetCurrentUser()
@@ -30,6 +34,19 @@ function App() {
   useGetItemsByCity()
   useGetMyOrders()
   const {userData} = useSelector(state=>state.user)
+  const dispatch = useDispatch()
+  useEffect(()=>{
+    const socketInstance = io(serverUrl, {withCredentials: true})
+    dispatch(setSocket(socketInstance))
+    socketInstance.on("connect", ()=>{
+      if(userData){
+        socketInstance.emit("identity", {userId: userData._id})
+      }
+    })
+    return ()=>{
+      socketInstance.disconnect()
+    }
+  },[userData?._id])
   return (
     <Routes>
       <Route path='/signup' element={!userData ? <SignUp/> : <Navigate to={"/"}/>} />
@@ -44,6 +61,7 @@ function App() {
       <Route path='/order-placed' element={userData ? <OrderPlaced/> : <Navigate to={"/signin"}/>} />
       <Route path='/my-orders' element={userData ? <MyOrders/> : <Navigate to={"/signin"}/>} />
       <Route path='/track-order/:orderId' element={userData ? <TrackOrderPage/> : <Navigate to={"/signin"}/>} />
+      <Route path='/shop/:shopId' element={userData ? <Shop/> : <Navigate to={"/signin"}/>} />
     </Routes>
   )
 }

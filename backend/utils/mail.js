@@ -20,3 +20,12 @@ export const sendOtpMail = async (to,otp) => {
     html: `<p>Your OTP for password reset is <b>${otp}</b>. It expires in 5 minutes.</p>`, // HTML body
   });
 }
+
+export const sendDeliveryOtpMail = async (user,otp) => {
+    await transporter.sendMail({
+    from: process.env.EMAIL, // sender address
+    to: user.email, // list of recipients
+    subject: "Delivery OTP", // subject line
+    html: `<p>Your OTP for delivery is <b>${otp}</b>. It expires in 5 minutes.</p>`, // HTML body
+  });
+}
